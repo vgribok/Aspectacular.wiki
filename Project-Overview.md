@@ -1,0 +1,28 @@
+### Project Objective
+ValueBLBlock is an attempt to create **simplest possible .NET AOP aspect injector** w/o imposing scary and esoteric nuances of IoC onto feature-function developers. The project is primarily focused on wrapping DAL/BL calls in a way that allows aspect classes to intercept and augment/expand/interrupt them.
+
+The end result is expected to be a way of calling BL without having to explicitly maintain connections, explicitly handling exceptions, explicitly logging call outcomes, etc. All these auxiliary tasks, a.k.a. cross-cutting concerns, are left to the variable set of injectable aspect classes, which can be different from one caller tier, say, UI, to another, like Testing.
+
+### A Little More Detail
+IoCs are great, but when they are not well-understood, they are too often abused by carpet-bombing *every* dependency possible. This project narrows the scope of IoC pattern to only injecting aspects (logging, audit, performance monitoring, authorization, exception handling, etc.) into DAL/BL methods written in **.NET**, in a simplest way possible, w/o requiring feature-function developers to understand what IoC is.
+
+I want to replace following, frequently-used mediocre pattern of DAL/BL invocation:
+
+    using(var dbConn = new SomeDbOrEntityConnection())
+    {
+        var resultSet = dbConn.DalOrBlMethodCall(parm1, parm2);
+    }
+
+with
+
+    // Appstart:
+    IoCwithAspects.AddAspects(
+        new LoggerAspect(), 
+        CacheFactory.GetRepository(), 
+        new AuthorizationAspect(), 
+        new SqlTraceAspect(),
+        new MultiDbDtcTransactionAspect()
+    );
+    ...
+    // BL call from UI, web service or test tier:
+    var resultSet = IoCwithAspects.Execute(blContext => blContext.dbConn.DalOrBlMethodCall(parm1, parm2));
