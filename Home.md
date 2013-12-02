@@ -36,7 +36,7 @@ with
 
 ### Design Tradeoffs
 
-The design ensuring that using this framework is easy, takes a little bit of a performance hit as our interception mechanism is slower than in complex IoC/AOP frameworks, because our code weaving approach involves compiling expression tress. This "slower" is not prohibitive, though. Performance is in the range from thousands to tens of thousands calls per second, depending on types of method parameters and number of and speed of your CPU cores. 
+Design that makes using this framework easy, takes a little bit of a performance hit as our interception mechanism is slower than one found in complex IoC/AOP frameworks: our code weaving approach involves compiling expression trees, and compilation is where performance cost buried. Although "slower" is not prohibitive at all. Performance is in the range from thousands to tens of thousands calls per second, depending on types of method parameters and number of and speed of your CPU cores. 
 
 To put this "slowness" in perspective, even a very fast **EF SQL database access** environment (local SQL DB, SSD drives, tables with only dozens of records, indexed queries) **incurs, at worst, 15% of performance overhead due to our AOP**, going from about 120 calls/second w/o AOP, to 105 cps with AOP. In real world scenarios our AOP overhead cost percentage is likely to be even smaller.
 
