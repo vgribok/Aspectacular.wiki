@@ -52,7 +52,7 @@ For example, consider execution profile of the following code snippet, which cal
         using (var db = new AdventureWorksLT2008R2Entities())
         {
             runsPerSec = RunCounter.SpinPerSec(millisecToRun, () => 
-                            db.GetProxy(doNothingAspects).Invoke(inst => inst.QueryCustomerAddressesByCustomerID(customerIdWithManyAddresses).ToList())
+                            db.GetProxy(doNothingAspects).List(inst => inst.QueryCustomerAddressesByCustomerID(customerIdWithManyAddresses))
                         );
         }
         this.TestContext.WriteLine("db.QueryCustomerAddressesByCustomerID(customerIdWithManyAddresses) augmented sequential base line test result: {0} calls/second.", runsPerSec);
