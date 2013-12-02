@@ -42,7 +42,7 @@ To put this "slowness" in perspective, even a very fast **EF SQL database access
 
 Assuming that main use case for adding aspects is to call DAL methods, which tend to be somewhat slow due to disk data I/O, our thousands TPS baseline throughput is a very good trade-off for the simplicity of augmenting your business logic with AOP.
 
-For example, consider execution profile of the following code snippet:
+For example, consider execution profile of the following code snippet, which calls  dbContext.QueryCustomerAddressesByCustomerID(customerIdWithManyAddresses).ToList() repeatedly during 2 second time period, and measures average call-per-second rate:
 
     [TestMethod]
     public void CallPerfDbContextAugmented()
