@@ -1,5 +1,5 @@
 ### Project Objective
-ValueBLBlock is an attempt to create **simplest possible .NET AOP aspect injector** w/o imposing scary and esoteric nuances of AOP/IoC onto feature-function developers. The project is primarily focused on wrapping DAL/BL calls in a way that allows aspect classes to intercept and augment/expand/interrupt them.
+ValueBLBlock is an attempt to create a **simplest possible .NET AOP aspect injector** w/o imposing scary and esoteric nuances of AOP/IoC onto feature-function developers. The project is primarily focused on wrapping DAL/BL calls in a way that allows aspect classes to intercept and augment/expand/interrupt them.
 
 The end result is expected to be a way of calling BL without having to explicitly maintain connections, explicitly handling exceptions, explicitly logging call outcomes, etc. All these auxiliary tasks, a.k.a. cross-cutting concerns, are left to the variable set of injectable aspect classes, which can be different from one caller tier, say, UI, to another, like Testing.
 
