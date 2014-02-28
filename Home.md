@@ -6,14 +6,15 @@ The end result is expected to be a way of calling BL without having to explicitl
 ### A Little More Detail
 AOP is great, but AOP frameworks tend to be complex, with steep learning curve. This project narrows the scope of AOP approach to mostly injecting aspects (logging, audit, performance monitoring, authorization, exception handling, etc.) into DAL/BL methods written in **.NET**, in a simplest way possible, w/o requiring feature-function developers to understand what AOP is. 
 
-For example, one may want to replace following, frequently-used mediocre pattern of DAL/BL invocation:
+For example, how one may want to replace a frequently-used mediocre pattern of DAL/BL invocation.
+Before:
 
     using(var dbConn = new SomeDbOrEntityConnection())
     {
         var resultSet = dbConn.DalOrBlMethodCall(parm1, parm2);
     }
 
-with
+After:
 
     public static Aspect[] Aspects
     {
