@@ -1,12 +1,14 @@
-### Project Objective
-ValueBLBlock is an attempt to create a **simplest possible .NET AOP aspect injector** w/o imposing scary and esoteric nuances of AOP/IoC onto feature-function developers. The project is primarily focused on wrapping Data Access Layer (DAL), Business Logic Layer (BL), and Web Service Tier (WS) calls in a way that allows aspect classes to intercept and augment/expand/interrupt them.
+Aspectacular is the best AOP framework for the .NET in the age of LINQ. It is written not by a framework-oriented shop, but rather by someone who is a practicing Enterprise application developer, for whom a framework is not an end, but rather means to an end.
 
-The end result is expected to be a way of calling BL without having to explicitly maintain connections, explicitly handling exceptions, explicitly logging call outcomes, etc. All these auxiliary tasks, a.k.a. cross-cutting concerns, are left to the variable set of injectable aspect classes, which can be different from one caller tier, say, UI, to another, like Testing.
+### Project Objective
+Aspectacular is an attempt to create a simplest possible .NET AOP aspect injector without imposing scary and esoteric nuances of AOP/IoC onto feature-function developers. An idea to make this framework came from observing how real-world Entity Framework and Web Services DAL/BL tier code is written, and how abundant boilerplate code is in it. 
+
+This project is primarily focused on wrapping Data Access Layer (DAL), Business Logic Layer (BL), and Web Service Tier (WS) calls in a way that allows aspect classes to intercept and intercept/augment/expand them. The end result is a way of calling BL without having to explicitly maintain connections, explicitly handling exceptions, explicitly logging call outcomes, etc. All these auxiliary tasks, a.k.a. cross-cutting concerns, are left to the variable set of injectable aspect classes, which can be different from one caller tier, say, UI, to another, like Testing.
 
 ### A Little More Detail
 AOP is great, but AOP frameworks tend to be complex, with steep learning curve. This project narrows the scope of AOP approach to mostly injecting aspects (logging, audit, performance monitoring, authorization, exception handling, etc.) into DAL/BL methods written in **.NET**, in a simplest way possible, w/o requiring feature-function developers to understand what AOP is. 
 
-For example, how one may want to replace a frequently-used mediocre pattern of DAL/BL invocation.
+For example, here's one may want to replace a frequently-used pattern of DAL/BL invocation with Aspectacular AOP Proxy based interception:
 Before:
 
     using(var dbConn = new SomeDbOrEntityConnection())
@@ -22,42 +24,30 @@ After:
         {
             return new Aspect[]
             {
-                new LoggerAspect(), 
-                CacheFactory.GetRepository(), 
-                new AuthorizationAspect(), 
-                new SqlTraceAspect(),
-                new MultiDbDtcTransactionAspect()
+                DebugOutputAspect(),
+                RequestCache.Get().CreateCacheAspect(),
+                new ReturnValueLoggerAspect(),
+                new LinqToSqlAspect(),
+                new SqlConnectionAttributesAspect(),
             };
         }
     }
     ...
     // BL call from UI, web service or test tier:
-    var resultSet = AOP.GetProxy<SomeDbOrEntityConnection>(Aspects)
+    var resultSet = AOP.GetDbProxy<SomeDbOrEntityConnection>(Aspects)
                         .Invoke(blContext => blContext.DalOrBlMethodCall(parm1, parm2));
 
-### Design Tradeoffs
+Above-mentioned passing methods-to-be-augmented as anonymous delegates to the AOP Proxy is the mainstay of Aspectacular. In general, this whole thing is about binding DAL/BL calls to aspects, and in most cases what you'll do is as simple as either:
 
-Design that makes using this framework easy, takes a little bit of a performance hit as our interception mechanism is slower than one found in complex IoC/AOP frameworks: our code weaving approach involves compiling expression trees, and compilation is where performance cost buried. Although "slower" is not prohibitive at all. Performance is in the range from thousands to tens of thousands calls per second, depending on types of method parameters and number of and speed of your CPU cores. 
+    // Static methods:
+    var result = AOP.GetProxy(optionalAspects).Invoke(() => StaticDalBlMethod(parm1, parm2));
+or
 
-To put this "slowness" in perspective, even a very fast **EF SQL database access** environment (local SQL DB, SSD drives, tables with only dozens of records, indexed queries) incurs, at worst, 15% of performance overhead due to our AOP, going from about 120 calls/second w/o AOP, to 105 cps with AOP. In real world scenarios our AOP overhead cost percentage is likely to be even smaller.
+    // Instance method
+    var result = someInstance.GetProxy(optionalAspects).Invoke(instance => instance.DalBlMethod(parm1, parm2));
 
-Assuming that main use case for adding aspects is to call DAL methods, which tend to be somewhat slow due to disk data I/O, our thousands TPS baseline throughput is a very good trade-off for the simplicity of augmenting your business logic with AOP.
+It's really this simple. The rest is just plugging in [existing aspects](https://github.com/vgribok/Aspectacular/tree/master/Value.Framework.Aspectacular/Aspects) and creating your own. To see how easy it is to create your own aspect class, look at [this example](https://github.com/vgribok/Aspectacular/blob/master/Value.Framework.Aspectacular/Aspects/SimpleStockAspects.cs), where four useful aspect classes are done in 100 lines of code.
 
-For example, consider execution profile of the following code snippet, which calls our AdventureWorks 2008 Lite DAL method dbContext.QueryCustomerAddressesByCustomerID(customerIdWithManyAddresses) repeatedly during 2 second time period, and measures average call-per-second rate:
+There are many useful auxiliary features, like additional AOP proxy subclasses wrapping Entity Framework DbContext and ObjectContext, automating away lots of boilerplate code like instantiating/disposing of DbContext instance, calling ToList() on an IQueryable result, and calling SaveChanges() at the end - just so you could keep your code clean and simple, focused on calling single DAL/BL or Web Services.
 
-    [TestMethod]
-    public void CallPerfDbContextAugmented()
-    {
-        long runsPerSec;
-
-        using (var db = new AdventureWorksLT2008R2Entities())
-        {
-            runsPerSec = RunCounter.SpinPerSec(millisecToRun, () => 
-                            db.GetProxy(doNothingAspects).List(inst => inst.QueryCustomerAddressesByCustomerID(customerIdWithManyAddresses))
-                        );
-        }
-        this.TestContext.WriteLine("db.QueryCustomerAddressesByCustomerID(customerIdWithManyAddresses) augmented sequential base line test result: {0} calls/second.", runsPerSec);
-    }
-
-Expression.Compile(), the costliest part of our AOP code weaving implementation, takes only 12.85% of total execution time:
-![Value.Framework AOP overhead cost when used with EF.](http://i.imgur.com/y4rcqqJ.png?1)
+ 
