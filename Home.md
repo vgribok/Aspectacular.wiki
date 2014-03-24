@@ -1,4 +1,4 @@
-Aspectacular is the best AOP framework for the .NET in the age of LINQ. It is written not by a framework-oriented shop, but rather by someone who is a practicing Enterprise application developer, for whom a framework is not an end, but rather means to an end.
+Aspectacular is the best AOP framework for the .NET in the age of LINQ. It is written not by a framework-oriented shop, but rather by someone who is a practicing Enterprise application developer, who is dog-fooding this framework and for whom a framework is not an end in of itself, but rather means to an end.
 
 ### Project Objective
 Aspectacular is an attempt to create a simplest possible .NET AOP aspect injector without imposing scary and esoteric nuances of AOP/IoC onto feature-function developers. An idea to make this framework came from observing how real-world Entity Framework and Web Services DAL/BL tier code is written, and how abundant boilerplate code is in it. 
