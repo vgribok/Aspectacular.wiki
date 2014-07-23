@@ -8,7 +8,7 @@ This project is primarily focused on wrapping Data Access Layer (DAL), Business 
 ### A Little More Detail
 AOP is great, but AOP frameworks tend to be complex, with steep learning curve. This project narrows the scope of AOP approach to mostly injecting aspects (logging, audit, performance monitoring, authorization, exception handling, etc.) into DAL/BL methods written in **.NET**, in a simplest way possible, w/o requiring feature-function developers to understand what AOP is. 
 
-To learn by tracing code, simply clone the repo and trace the [TestOne() unit test method](https://github.com/vgribok/Aspectacular/blob/master/Vlad.Framework.UnitTests/AspectacularTest/AspectacularTest.cs) in debugger. It shows the same method called twice: first, a regular instance method call, and second, same method called using AOP proxy - that's the easiest entry point into learning about what AOP is all about, and what Aspectacular can do for you. Or read more below.
+To learn by stepping through the code, simply clone the repo and trace the [TestOne() unit test method](https://github.com/vgribok/Aspectacular/blob/master/Vlad.Framework.UnitTests/AspectacularTest/AspectacularTest.cs) in debugger. It shows the same method called twice: first, a regular instance method call, and second, same method called using AOP proxy - that's the easiest entry point into learning about what AOP is all about, and what Aspectacular can do for you. Or read more below.
 
 For example, here's one may want to replace a frequently-used pattern of DAL/BL invocation with Aspectacular AOP Proxy based interception:
 Before:
