@@ -58,7 +58,7 @@ or
     // Instance method
     var result = someInstance.GetProxy(optionalAspects).Invoke(instance => instance.DalBlMethod(parm1, parm2));
 
-It's really this simple. The rest is just plugging in [existing aspects](https://github.com/vgribok/Aspectacular/tree/master/Value.Framework.Aspectacular/Aspects) and creating your own. To see how easy it is to create your own aspect class, look at [this example](https://github.com/vgribok/Aspectacular/blob/master/Value.Framework.Aspectacular/Aspects/SimpleStockAspects.cs), where four useful aspect classes are done in 100 lines of code.
+It's really this simple. The rest is just plugging in [existing aspects](https://github.com/vgribok/Aspectacular/blob/master/NET 4.5/Aspectacular.Framework.Main.45/Aspects) and creating your own. To see how easy it is to create your own aspect class, look at [this example](https://github.com/vgribok/Aspectacular/blob/master/NET 4.5/Aspectacular.Framework.Main.45/Aspects/SimpleStockAspects.cs), where four useful aspect classes are done in 100 lines of code.
 
 There are many useful auxiliary features, like additional AOP proxy subclasses wrapping Entity Framework DbContext and ObjectContext, automating away lots of boilerplate code like instantiating/disposing of DbContext instance, calling ToList() on an IQueryable result, and calling SaveChanges() at the end - just so you could keep your code clean and simple, focused on calling single DAL/BL or Web Services.
 
